@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zoe's Rent Ping — never miss rent day</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="bg-blobs" aria-hidden="true">
+  <span class="blob blob-a"></span>
+  <span class="blob blob-b"></span>
+  <span class="blob blob-c"></span>
+</div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v9.5a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V10"/></svg>
+    </span>
+    <span class="brand-owner">Zoe's</span>
+    Rent Ping
+  </div>
+  <div class="topbar-actions">
+    <button class="icon-btn" id="notifyBtn" title="Turn on due-date alerts" aria-pressed="false">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <span class="icon-btn-label">Alerts off</span>
+    </button>
+    <button class="btn btn-primary" id="openAddBtn">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      Add rent
+    </button>
+  </div>
+</header>
+
+<main>
+
+  <!-- HERO / SIGNATURE DUE RING -->
+  <section class="hero" aria-live="polite">
+    <div class="hero-ring-wrap">
+      <svg class="due-ring" viewBox="0 0 180 180" width="180" height="180">
+        <circle class="ring-track" cx="90" cy="90" r="78"></circle>
+        <circle class="ring-progress" id="ringProgress" cx="90" cy="90" r="78"></circle>
+      </svg>
+      <div class="ring-center">
+        <span class="ring-number" id="ringDays">—</span>
+        <span class="ring-caption" id="ringCaption">no rent tracked</span>
+      </div>
+    </div>
+    <div class="hero-copy">
+      <p class="hero-eyebrow" id="heroEyebrow">Up next</p>
+      <h1 class="hero-title" id="heroTitle">Add your first rent to start the clock</h1>
+      <p class="hero-sub" id="heroSub">Zoe's Rent Ping keeps a quiet countdown running so due day never sneaks up on you.</p>
+      <div class="hero-buttons">
+        <button class="btn btn-ghost-light" id="heroMarkPaidBtn" hidden>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          Mark it paid
+        </button>
+        <button class="btn btn-outline-light" id="heroAddBtn2">Add a rent line</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="stats" id="statsRow">
+    <div class="stat-card">
+      <span class="stat-label">Monthly total</span>
+      <span class="stat-value" id="statTotal">₱0</span>
+    </div>
+    <div class="stat-card stat-amber">
+      <span class="stat-label">Due soon</span>
+      <span class="stat-value" id="statDueSoon">0</span>
+    </div>
+    <div class="stat-card stat-coral">
+      <span class="stat-label">Overdue</span>
+      <span class="stat-value" id="statOverdue">0</span>
+    </div>
+    <div class="stat-card stat-mint">
+      <span class="stat-label">Settled this cycle</span>
+      <span class="stat-value" id="statPaid">0</span>
+    </div>
+  </section>
+
+  <!-- CONTROLS -->
+  <section class="controls">
+    <div class="tabs" role="tablist" aria-label="Filter rent lines">
+      <button class="tab is-active" data-filter="all" role="tab" aria-selected="true">All</button>
+      <button class="tab" data-filter="due-soon" role="tab" aria-selected="false">Due soon</button>
+      <button class="tab" data-filter="overdue" role="tab" aria-selected="false">Overdue</button>
+      <button class="tab" data-filter="paid" role="tab" aria-selected="false">Paid</button>
+    </div>
+  </section>
+
+  <!-- RENT LIST -->
+  <section class="rent-list" id="rentList" aria-live="polite"></section>
+
+  <!-- EMPTY STATE -->
+  <section class="empty-state" id="emptyState" hidden>
+    <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v9.5a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V10"/></svg>
+    <h3 id="emptyTitle">Nothing here yet</h3>
+    <p id="emptyBody">Add a rent line and Zoe's Rent Ping will start the countdown for you.</p>
+    <button class="btn btn-primary" id="emptyAddBtn">Add rent</button>
+  </section>
+
+</main>
+
+<!-- ADD / EDIT MODAL -->
+<div class="modal-backdrop" id="modalBackdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h2 id="modalTitle">Add a rent line</h2>
+      <button class="icon-btn-plain" id="closeModalBtn" aria-label="Close">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <form id="rentForm">
+      <input type="hidden" id="itemId">
+      <div class="field">
+        <label for="itemName">What's this for</label>
+        <input type="text" id="itemName" placeholder="e.g. Apartment 4B, Room rent" required maxlength="60">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="itemAmount">Amount</label>
+          <input type="number" id="itemAmount" min="0" step="0.01" placeholder="15000" required>
+        </div>
+        <div class="field">
+          <label for="itemDue">Next due date</label>
+          <input type="date" id="itemDue" required>
+        </div>
+      </div>
+      <div class="field">
+        <label for="itemRecurring" class="toggle-row">
+          <span>Repeats every month</span>
+          <span class="switch">
+            <input type="checkbox" id="itemRecurring" checked>
+            <span class="switch-track"><span class="switch-thumb"></span></span>
+          </span>
+        </label>
+      </div>
+      <div class="field">
+        <label for="itemNotes">Notes <span class="optional">optional</span></label>
+        <textarea id="itemNotes" rows="2" placeholder="Landlord's number, payment method..." maxlength="140"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-text" id="deleteItemBtn" hidden>Delete</button>
+        <div class="modal-actions-right">
+          <button type="button" class="btn btn-outline" id="cancelModalBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveItemBtn">Save rent</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast-stack" id="toastStack" aria-live="assertive"></div>
+
+<footer class="footer">
+  <p>Zoe's Rent Ping keeps everything on this device — nothing is sent anywhere.</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
